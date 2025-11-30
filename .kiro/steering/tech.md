@@ -2,7 +2,7 @@
 
 ## Languages & Frameworks
 
-- Python 3.10+
+- Python 3.13+
 - Strands Agents SDK (`strands-agents`)
 - Strands Tools (`strands-agents-tools`)
 - Agent SOPs (`agent-sop`) - bundled in agent code
@@ -21,8 +21,8 @@
 ### Primary Models (Claude 4.5 Family)
 | Model | Model ID | Use Case |
 |-------|----------|----------|
-| Claude Opus 4.5 | `us.anthropic.claude-opus-4-20250514-v1:0` | Complex reasoning, high-quality output |
-| Claude Haiku 4.5 | `us.anthropic.claude-haiku-4-20250514-v1:0` | Fast, cost-effective tasks |
+| Claude Opus 4.5 | `us.anthropic.claude-opus-4-5-20251101-v1:0` | Complex reasoning, high-quality output |
+| Claude Haiku 4.5 | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Fast, cost-effective tasks |
 
 ### Marketing Models (Amazon Nova Family)
 | Model | Model ID | Capabilities |
@@ -50,14 +50,14 @@ from strands.models import BedrockModel
 
 # Claude Opus 4.5 - complex tasks
 opus_model = BedrockModel(
-    model_id="us.anthropic.claude-opus-4-20250514-v1:0",
+    model_id="us.anthropic.claude-opus-4-5-20251101-v1:0",
     region_name="us-east-1",
     temperature=0.3,
 )
 
 # Claude Haiku 4.5 - fast tasks
 haiku_model = BedrockModel(
-    model_id="us.anthropic.claude-haiku-4-20250514-v1:0",
+    model_id="us.anthropic.claude-haiku-4-5-20251001-v1:0",
     region_name="us-east-1",
     temperature=0.5,
 )
