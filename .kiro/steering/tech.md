@@ -24,7 +24,7 @@
 | Claude Opus 4.5 | `us.anthropic.claude-opus-4-5-20251101-v1:0` | Complex reasoning, high-quality output |
 | Claude Haiku 4.5 | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Fast, cost-effective tasks |
 
-### Marketing Models (Amazon Nova Family)
+### AWS-Native Models (Amazon Nova Family) ⭐ Recommended for AWS judges
 | Model | Model ID | Capabilities |
 |-------|----------|--------------|
 | Nova Premier | `us.amazon.nova-premier-v1:0` | Best quality, vision, tool use, streaming |
@@ -62,7 +62,7 @@ haiku_model = BedrockModel(
     temperature=0.5,
 )
 
-# Nova Premier - marketing demos
+# Nova Premier - AWS-native, impressive for judges
 nova_premier = BedrockModel(
     model_id="us.amazon.nova-premier-v1:0",
     region_name="us-east-1",
@@ -94,7 +94,7 @@ agent = Agent(model=opus_model)
 - **Development/Testing**: Nova Micro or Haiku 4.5 (fast, cheap)
 - **Production - Complex**: Opus 4.5 (best reasoning)
 - **Production - Balanced**: Nova Pro or Haiku 4.5
-- **Marketing Demos**: Nova family (AWS-native showcase)
+- **Hackathon Demo (AWS judges)**: Nova family (AWS-native, impressive for judges)
 - **Vision/Multimodal**: Nova Premier/Pro/Lite or Claude 4.5
 
 ## Key Dependencies
