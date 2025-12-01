@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "Sync Documentation",
+  "description": "Watches Python source files (.py) and related configuration files (requirements.txt, .yaml, .md in prompts) for changes, then prompts the agent to update the README.md or docs folder accordingly.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.py",
+      "**/requirements.txt",
+      "**/*.yaml",
+      "**/prompts/*.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file has been modified in the repository. Please review the changes and determine if the documentation needs to be updated. If so, update the README.md file or create/update relevant documentation in a /docs folder. Focus on documenting: new features, API changes, configuration changes, new dependencies, or significant code changes that affect how the project is used."
+  }
+}

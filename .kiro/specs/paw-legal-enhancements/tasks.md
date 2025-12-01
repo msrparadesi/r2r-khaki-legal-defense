@@ -1,0 +1,185 @@
+# Implementation Plan
+
+- [x] 1. Audio Generator with Amazon Polly
+  - [x] 1.1 Create AudioGenerator class with Polly client initialization
+    - Create `agents/paw_legal/tools/audio_generator.py`
+    - Initialize boto3 Polly client with region configuration
+    - Define VOICE_ROLES mapping (judge: Matthew, prosecutor: Stephen, defense: Joanna, narrator: Ruth)
+    - _Requirements: 1.2, 1.3, 1.4, 1.5_
+  - [x] 1.2 Implement generate_audio method for single role audio
+    - Accept text, role, and output_format parameters
+    - Call Polly synthesize_speech with neural engine
+    - Return AudioResult dataclass with audio bytes and metadata
+    - Handle Polly errors gracefully with success=False
+    - _Requirements: 1.1, 1.6_
+  - [ ]* 1.3 Write property test for voice role mapping
+    - **Property 2: Voice role mapping consistency**
+    - **Validates: Requirements 1.2, 1.3, 1.4, 1.5**
+  - [x] 1.4 Implement generate_full_proceedings_audio method
+    - Generate audio for prosecution closing, defense closing, and verdict declaration
+    - Return FullAudioResult with all audio segments
+    - _Requirements: 1.1, 1.2_
+  - [ ]* 1.5 Write property test for MP3 validity
+    - **Property 1: Audio generation produces valid MP3 for all verdicts**
+    - **Validates: Requirements 1.1**
+
+- [x] 2. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 3. Formal PDF Transcript Generator
+  - [x] 3.1 Create TranscriptPDFGenerator class
+    - Create `agents/paw_legal/tools/transcript_pdf.py`
+    - Initialize ReportLab canvas and styles
+    - Define legal document styling constants
+    - _Requirements: 2.1, 2.3_
+  - [ ] 3.2 Implement letterhead and seal rendering
+    - Add PawLegal court seal graphic
+    - Render court name and address header
+    - Add horizontal rule separator
+    - _Requirements: 2.2_
+  - [ ] 3.3 Implement transcript content sections
+    - Render case header with case number, date, accused info
+    - Format evidence, prosecution, defense, and verdict sections
+    - Use numbered paragraphs and proper legal styling
+    - _Requirements: 2.3, 2.4_
+  - [ ]* 3.4 Write property test for case identifiers in PDF
+    - **Property 3: PDF transcript contains case identifiers**
+    - **Validates: Requirements 2.1, 2.4**
+  - [ ] 3.5 Implement signature block and certificate appendix
+    - Add judge signature block with date line
+    - Conditionally append certificate for innocent/justified verdicts
+    - _Requirements: 2.5, 2.6_
+  - [ ]* 3.6 Write property test for certificate inclusion logic
+    - **Property 4: Certificate inclusion based on verdict**
+    - **Validates: Requirements 2.6**
+
+- [ ] 4. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 5. S3 Certificate Uploader
+  - [x] 5.1 Create S3CertificateUploader class
+    - Create `agents/paw_legal/tools/s3_uploader.py`
+    - Initialize boto3 S3 client with bucket name and region
+    - Configure default URL expiration (24 hours)
+    - _Requirements: 5.1, 5.3_
+  - [x] 5.2 Implement upload_certificate method
+    - Generate object key with case number and pet name
+    - Upload PDF bytes to S3 with content-type metadata
+    - Generate presigned URL after successful upload
+    - Return S3UploadResult with URL and metadata
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [ ]* 5.3 Write property test for object key format
+    - **Property 10: S3 object key contains case number**
+    - **Validates: Requirements 5.2**
+  - [x] 5.4 Implement error handling and fallback
+    - Catch S3 upload exceptions
+    - Return success=False with error message on failure
+    - _Requirements: 5.6_
+  - [ ]* 5.5 Write property test for presigned URL validity
+    - **Property 9: S3 upload produces valid presigned URL**
+    - **Validates: Requirements 5.1, 5.3, 5.4**
+
+- [ ] 6. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 7. Interactive Controller
+  - [ ] 7.1 Create InteractiveController class and session models
+    - Create `agents/paw_legal/tools/interactive.py`
+    - Define CasePhase enum and InteractiveSession dataclass
+    - Define UserInput dataclass for user interactions
+    - _Requirements: 3.1_
+  - [ ] 7.2 Implement start_interactive_case method
+    - Initialize session with unique ID and case number
+    - Set initial phase to EVIDENCE
+    - Store image data and pet info in session
+    - _Requirements: 3.1_
+  - [ ] 7.3 Implement phase transition logic
+    - Process user input based on current phase
+    - Advance to next phase or handle user actions
+    - Return PhaseResult with current state and prompts
+    - _Requirements: 3.2, 3.3, 3.4_
+  - [ ] 7.4 Implement add_evidence method
+    - Accept additional evidence text
+    - Re-run evidence analysis with combined input
+    - Update session with new evidence report
+    - _Requirements: 3.6_
+  - [ ]* 7.5 Write property test for evidence incorporation
+    - **Property 5: Additional evidence incorporation**
+    - **Validates: Requirements 3.6**
+  - [ ] 7.6 Implement appeal_verdict method
+    - Accept appeal arguments from user
+    - Re-run judgment with appeal context
+    - Increment appeal count and update verdict
+    - _Requirements: 3.5_
+
+- [ ] 8. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 9. Memory Manager with AgentCore Memory
+  - [x] 9.1 Create MemoryManager class
+    - Create `agents/paw_legal/tools/memory_manager.py`
+    - Initialize MemorySessionManager with memory_id
+    - Configure semantic memory strategy for case storage
+    - _Requirements: 4.1_
+  - [x] 9.2 Implement store_case method
+    - Convert CaseResult to CaseMemoryRecord
+    - Store with semantic indexing on destruction_type, species, verdict
+    - Return stored case ID
+    - _Requirements: 4.1, 4.2_
+  - [ ]* 9.3 Write property test for case storage round-trip
+    - **Property 6: Case storage and retrieval round-trip**
+    - **Validates: Requirements 4.1, 4.2**
+  - [x] 9.4 Implement query_precedents method
+    - Search long-term memory by destruction type and species
+    - Convert results to PrecedentCase objects
+    - Return top_k most relevant precedents
+    - _Requirements: 4.3_
+  - [ ]* 9.5 Write property test for precedent citation
+    - **Property 7: Precedent citation when matches exist**
+    - **Validates: Requirements 4.4**
+  - [x] 9.6 Implement get_pet_history method
+    - Query memory by pet name
+    - Return list of previous cases for the pet
+    - _Requirements: 4.5_
+  - [ ]* 9.7 Write property test for pet history retrieval
+    - **Property 8: Pet history retrieval**
+    - **Validates: Requirements 4.5**
+  - [x] 9.8 Implement fallback to static database
+    - Catch AgentCore Memory exceptions
+    - Fall back to PRECEDENT_DATABASE on failure
+    - Log warning when using fallback
+    - _Requirements: 4.6_
+
+- [ ] 10. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 11. Integrate enhancements into orchestrator
+  - [ ] 11.1 Update PawLegalOrchestrator to use new components
+    - Import and initialize AudioGenerator, TranscriptPDFGenerator, S3CertificateUploader, MemoryManager
+    - Add configuration for S3 bucket name and memory ID
+    - _Requirements: 1.1, 2.1, 4.1, 5.1_
+  - [ ] 11.2 Update process_case to generate audio and transcript
+    - Call AudioGenerator after verdict
+    - Call TranscriptPDFGenerator for formal PDF
+    - Upload certificate to S3 and get presigned URL
+    - _Requirements: 1.1, 2.1, 5.1_
+  - [ ] 11.3 Update defense agent to query memory for precedents
+    - Inject MemoryManager into defense tool
+    - Query precedents before building defense brief
+    - Include memory precedents in citations
+    - _Requirements: 4.3, 4.4_
+  - [ ] 11.4 Store completed cases in memory
+    - Call MemoryManager.store_case after verdict
+    - Handle storage errors gracefully
+    - _Requirements: 4.1_
+
+- [x] 12. Update API response model
+  - [x] 12.1 Extend main.py invoke response
+    - Add audio_url field (if audio generated)
+    - Add transcript_pdf_url field (S3 presigned URL)
+    - Add certificate_url field (S3 presigned URL)
+    - Update response documentation
+    - _Requirements: 1.1, 2.1, 5.4_
+
+- [ ] 13. Final Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.

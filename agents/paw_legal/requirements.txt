@@ -1,0 +1,6 @@
+strands-agents
+strands-agents-tools
+bedrock-agentcore
+reportlab
+hypothesis
+pytest

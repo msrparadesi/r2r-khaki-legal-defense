@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Kiro Task Commit",
+  "description": "Creates a git commit with a detailed, well-crafted commit message summarizing all the work completed by Kiro when triggered by the user.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": []
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review all the changes made in this session. Create a git commit with a comprehensive, well-structured commit message that:\n1. Has a clear, concise subject line (50 chars or less)\n2. Includes a detailed body explaining what was accomplished\n3. Lists the key changes made\n4. Uses conventional commit format if appropriate\n\nRun `git add -A` to stage all changes, then run `git commit -m \"...\"` with the crafted message."
+  },
+  "workspaceFolderName": "kteam",
+  "shortName": "kiro-task-commit"
+}

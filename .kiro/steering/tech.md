@@ -18,29 +18,22 @@
 
 ## Model Selection
 
-### Primary Models (Claude 4.5 Family)
+### Primary Models (Anthropic Claude Family) ⭐ Recommended
 | Model | Model ID | Use Case |
 |-------|----------|----------|
-| Claude Opus 4.5 | `us.anthropic.claude-opus-4-5-20251101-v1:0` | Complex reasoning, high-quality output |
-| Claude Haiku 4.5 | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Fast, cost-effective tasks |
-
-### AWS-Native Models (Amazon Nova Family) ⭐ Recommended for AWS judges
-| Model | Model ID | Capabilities |
-|-------|----------|--------------|
-| Nova Premier | `us.amazon.nova-premier-v1:0` | Best quality, vision, tool use, streaming |
-| Nova Pro | `us.amazon.nova-pro-v1:0` | Balanced performance, vision, tool use |
-| Nova Lite | `us.amazon.nova-lite-v1:0` | Fast, vision, tool use, cost-effective |
-| Nova Micro | `us.amazon.nova-micro-v1:0` | Text-only, fastest, lowest cost |
+| Claude Sonnet 4 | `us.anthropic.claude-sonnet-4-20250514-v1:0` | Best balance of speed and quality |
+| Claude Opus 4 | `us.anthropic.claude-opus-4-20250514-v1:0` | Complex reasoning, highest quality |
+| Claude Haiku 3.5 | `us.anthropic.claude-3-5-haiku-20241022-v1:0` | Fast, cost-effective tasks |
 
 ### Model Features Support
-| Feature | Claude 4.5 | Nova Premier/Pro/Lite | Nova Micro |
-|---------|------------|----------------------|------------|
+| Feature | Claude Sonnet 4 | Claude Opus 4 | Claude Haiku 3.5 |
+|---------|-----------------|---------------|------------------|
 | System Prompts | ✅ | ✅ | ✅ |
 | Tool Use | ✅ | ✅ | ✅ |
 | Streaming Tool Use | ✅ | ✅ | ✅ |
-| Vision | ✅ | ✅ | ❌ |
-| Document Chat | ✅ | ✅ | ❌ |
-| Guardrails | ❌ | ✅ | ✅ |
+| Vision | ✅ | ✅ | ✅ |
+| Document Chat | ✅ | ✅ | ✅ |
+| Extended Thinking | ✅ | ✅ | ❌ |
 
 ### Model Configuration in Strands
 
@@ -48,54 +41,36 @@
 from strands import Agent
 from strands.models import BedrockModel
 
-# Claude Opus 4.5 - complex tasks
-opus_model = BedrockModel(
-    model_id="us.anthropic.claude-opus-4-5-20251101-v1:0",
+# Claude Sonnet 4 - best balance (recommended default)
+sonnet_model = BedrockModel(
+    model_id="us.anthropic.claude-sonnet-4-20250514-v1:0",
     region_name="us-east-1",
     temperature=0.3,
 )
 
-# Claude Haiku 4.5 - fast tasks
+# Claude Opus 4 - complex tasks
+opus_model = BedrockModel(
+    model_id="us.anthropic.claude-opus-4-20250514-v1:0",
+    region_name="us-east-1",
+    temperature=0.3,
+)
+
+# Claude Haiku 3.5 - fast tasks
 haiku_model = BedrockModel(
-    model_id="us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    model_id="us.anthropic.claude-3-5-haiku-20241022-v1:0",
     region_name="us-east-1",
     temperature=0.5,
 )
 
-# Nova Premier - AWS-native, impressive for judges
-nova_premier = BedrockModel(
-    model_id="us.amazon.nova-premier-v1:0",
-    region_name="us-east-1",
-)
-
-# Nova Pro - balanced
-nova_pro = BedrockModel(
-    model_id="us.amazon.nova-pro-v1:0",
-    region_name="us-east-1",
-)
-
-# Nova Lite - cost-effective
-nova_lite = BedrockModel(
-    model_id="us.amazon.nova-lite-v1:0",
-    region_name="us-east-1",
-)
-
-# Nova Micro - fastest, text-only
-nova_micro = BedrockModel(
-    model_id="us.amazon.nova-micro-v1:0",
-    region_name="us-east-1",
-)
-
 # Create agent with specific model
-agent = Agent(model=opus_model)
+agent = Agent(model=sonnet_model)
 ```
 
 ### Model Selection Strategy
-- **Development/Testing**: Nova Micro or Haiku 4.5 (fast, cheap)
-- **Production - Complex**: Opus 4.5 (best reasoning)
-- **Production - Balanced**: Nova Pro or Haiku 4.5
-- **Hackathon Demo (AWS judges)**: Nova family (AWS-native, impressive for judges)
-- **Vision/Multimodal**: Nova Premier/Pro/Lite or Claude 4.5
+- **Development/Testing**: Haiku 3.5 (fast, cheap)
+- **Production - Complex**: Opus 4 (best reasoning)
+- **Production - Balanced**: Sonnet 4 (recommended default)
+- **Vision/Multimodal**: Any Claude model (all support vision)
 
 ## Key Dependencies
 
